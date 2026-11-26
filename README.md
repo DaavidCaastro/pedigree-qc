@@ -4,10 +4,6 @@ Validador de datos de **pedigree, fenotipo y genotipo** para un programa de mejo
 
 > **English summary.** A small data-quality pipeline for a simulated gilthead seabream breeding programme (500 fish, 3 generations, 60 SNPs). It applies 18 validation rules to pedigree, phenotype and genotype tables, both in R (tidyverse) and in PostgreSQL. It writes an issue log with a suggested action for each issue, and finds 28 of 28 deliberately introduced errors. It also shows why this matters: weight heritability estimated from the raw data is −0.05, and from the cleaned data it is 0.39 (true simulated value: 0.38).
 
-## Por qué
-
-En una evaluación genética, un error en los datos no se queda en una fila. Un padre mal asignado mete a un pez en la familia equivocada, y un peso anotado en kg en un reproductor hace que toda su descendencia parezca peor de lo que es. El objetivo es que los datos sean **fiables, estén bien estructurados y sean trazables** antes de usarlos.
-
 ## Resultados
 
 | | |
@@ -48,10 +44,6 @@ La heredabilidad se estima por regresión del hijo sobre el padre medio, con los
 
 Todos los umbrales están al principio de `R/02_validar.R` para poder cambiarlos.
 
-### Por qué los conflictos mendelianos son clave en dorada y lubina
-
-Son especies de **puesta masiva**: muchos reproductores desovan juntos y no se sabe de quién es cada huevo. El pedigree se reconstruye **genotipando**. Si un hijo es AA, su padre no puede ser BB. La regla detecta el progenitor incompatible y busca, entre los reproductores de la generación anterior, el que tiene 0 conflictos: es una asignación de parentesco por exclusión.
-
 ## Estructura
 
 ```
@@ -89,13 +81,6 @@ Paquetes: `dplyr`, `readr`, `tidyr`, `ggplot2`, `writexl`. El resultado principa
 2. **Archivo → Abrir archivo** → `sql/01_crear_tablas.sql` → **Ejecutar script (Alt+X)**.
 3. Repite con `02_cargar_datos.sql` (tarda unos segundos), `03_validaciones.sql` y `04_indicadores.sql`.
 4. En el navegador de la izquierda, en *postgres → Schemas → dorada*, verás las tablas y la tabla `incidencias`.
-
-## Decisiones de diseño
-
-- **Los datos en bruto no se tocan.** Todo se calcula sobre vistas o copias, y cada corrección propuesta queda registrada en `incidencias`.
-- **Las tablas en bruto no tienen clave primaria** a propósito: así un duplicado se puede detectar, en vez de que la carga falle sin explicar por qué.
-- **Severidades:** `error` (se corrige antes de evaluar), `revisar` (lo decide una persona; p. ej. un pez muy pequeño pero real) e `info` (estandarización).
-- **Reproducible:** semilla fija. La misma ejecución da siempre los mismos datos y resultados.
 
 ## Siguientes pasos
 
